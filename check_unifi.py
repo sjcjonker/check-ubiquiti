@@ -30,6 +30,7 @@ import socket
 import stat
 import ssl
 import sys
+import signal
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -213,7 +214,7 @@ def paginated(base, path, key, timeout, context, connect_ip=None):
 def evaluate_devices(devices, firmware_warning=True):
     if not devices:
         return 3, "no adopted devices returned"
-    failures, updates = [], []
+    failures, getting_ready, updates = [], [], []
     for device in devices:
         if not isinstance(device, dict):
             return 3, "invalid device record"
@@ -221,12 +222,16 @@ def evaluate_devices(devices, firmware_warning=True):
         state = device.get("state")
         if state is None:
             return 3, "missing state for " + name
-        if state != "ONLINE":
+        if state == "GETTING_READY":
+            getting_ready.append(name)
+        elif state != "ONLINE":
             failures.append(f"{name} ({display_text(state)})")
         if device.get("firmwareUpdatable") is True:
             updates.append(display_text(name))
     if failures:
         return 2, "not online: " + ", ".join(failures[:12]) + (f" (+{len(failures)-12} more)" if len(failures) > 12 else "")
+    if getting_ready:
+        return 1, "getting ready: " + ", ".join(getting_ready[:12]) + (f" (+{len(getting_ready)-12} more)" if len(getting_ready) > 12 else "")
     if firmware_warning and updates:
         return 1, "firmware available: " + ", ".join(updates[:12]) + (f" (+{len(updates)-12} more)" if len(updates) > 12 else "")
     return 0, f"{len(devices)} devices online" + (f"; {len(updates)} firmware updates available" if updates else "")
@@ -658,7 +663,16 @@ def cached_legacy_inventory(origin, site, credentials_path, timeout, context,
     lock_path = cache_dir / (key + ".lock")
     fd = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
+        lock_deadline = time.monotonic() + min(timeout, 10)
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                remaining = lock_deadline - time.monotonic()
+                if remaining <= 0:
+                    raise APIError("UniFi port cache lock timeout") from None
+                time.sleep(min(0.05, remaining))
         # Recheck freshness after the lock so concurrent Nagios services share one fetch.
         now = time.time() if now is None else now
         try:
@@ -754,7 +768,28 @@ def legacy_port_main(argv=None):
         return 3
 
 
+class OverallDeadline(Exception):
+    pass
+
+
+def deadline_expired(*_):
+    raise OverallDeadline()
+
+
 def main(argv=None):
+    previous = signal.signal(signal.SIGALRM, deadline_expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 55)
+        return dispatch(argv)
+    except OverallDeadline:
+        print("UniFi UNKNOWN - overall 55s check deadline exceeded")
+        return 3
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def dispatch(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__, add_help=False,
         formatter_class=argparse.RawDescriptionHelpFormatter,
