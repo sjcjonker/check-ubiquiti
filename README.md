@@ -101,3 +101,7 @@ API-derived monitoring text is normalized for Nagios output. Restrict the legacy
 ## License
 
 Copyright (C) 2026 Stijn Jonker. Licensed under GPL-3.0-or-later; see [LICENSE](LICENSE).
+
+## Monitoring behaviour
+
+Report GETTING_READY as WARNING for device checks. Other unavailable devices still take precedence as CRITICAL. Limit checks to 55 seconds and cache lock waits to at most 10 seconds.
