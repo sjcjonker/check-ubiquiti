@@ -8,6 +8,12 @@ import unittest
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_getting_ready_and_failure_priority(self):
+        ready = {"name": "ap", "state": "GETTING_READY"}
+        down = {"name": "switch", "state": "OFFLINE"}
+        self.assertEqual(module.evaluate_devices([ready], False), (1, "getting ready: ap"))
+        self.assertEqual(module.evaluate_devices([ready, down])[0], 2)
+
     def test_legacy_ca_still_validates_certificates_and_hostname(self):
         context = module.tls_context(True)
         self.assertEqual(context.verify_mode, module.ssl.CERT_REQUIRED)
