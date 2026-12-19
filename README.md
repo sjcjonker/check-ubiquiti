@@ -105,3 +105,7 @@ Copyright (C) 2026 Stijn Jonker. Licensed under GPL-3.0-or-later; see [LICENSE](
 ## Monitoring behaviour
 
 Report GETTING_READY as WARNING for device checks. Other unavailable devices still take precedence as CRITICAL. Limit checks to 55 seconds and cache lock waits to at most 10 seconds.
+
+## Upstream references
+
+- [Official UniFi API overview](https://help.ui.com/hc/en-us/articles/30076656117655-Getting-Started-with-the-Official-UniFi-API), including local application documentation.
