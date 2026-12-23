@@ -18,18 +18,18 @@ Author: [Stijn Jonker (sjcjonker)](https://github.com/sjcjonker).
 | `port` | Physical port state through the separate legacy Network API |
 
 ```sh
-python3 check_unifi.py --check controller \
+./check_unifi.py --check controller \
   --url https://network.example --key-file /private/network.key
 
-python3 check_unifi.py --check devices \
+./check_unifi.py --check devices \
   --url https://network.example --key-file /private/network.key \
   --no-firmware-warning
 
-python3 check_unifi.py --check stats \
+./check_unifi.py --check stats \
   --url https://network.example --key-file /private/network.key \
   --site Main --device ap-office
 
-python3 check_unifi.py --check cameras \
+./check_unifi.py --check cameras \
   --url https://protect.example --key-file /private/protect.key
 ```
 
@@ -45,11 +45,11 @@ Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN. Output includes Nagios perfo
 
 ```sh
 # Pretty-print Protect metadata to the terminal.
-python3 export_ubiquiti.py --type protect --site main \
+./export_ubiquiti.py --type protect --site main \
   --url https://protect.example --key-file /private/protect.key
 
 # Save a private, compressed Network export.
-python3 export_ubiquiti.py --type network --site main \
+./export_ubiquiti.py --type network --site main \
   --url https://network.example --key-file /private/network.key \
   --output main-network.json.gz
 ```
