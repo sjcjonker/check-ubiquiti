@@ -4,7 +4,7 @@
 """Read-only UniFi Network and Protect diagnostic export.
 
 Author: Stijn Jonker (sjcjonker) | https://github.com/sjcjonker
-Usage: python3 export_ubiquiti.py --type network|protect --site LABEL
+Usage: ./export_ubiquiti.py --type network|protect --site LABEL
          --url https://console.example --key-file /private/api.key
          [--output report.json.gz] [--allow-legacy-ca]
 Default: pretty-printed JSON on stdout; --output creates a private gzip file.
