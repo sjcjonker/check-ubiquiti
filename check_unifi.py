@@ -4,7 +4,7 @@
 """Read-only UniFi Network and Protect monitoring for Nagios.
 
 Author: Stijn Jonker (sjcjonker) | https://github.com/sjcjonker
-Usage: python3 check_unifi.py --check MODE --url https://console.example
+Usage: ./check_unifi.py --check MODE --url https://console.example
          --key-file /private/api.key [mode-specific options]
 Modes: controller, devices, firmware, stats, cameras; port (legacy API).
 Help: --help or --check MODE --help. Requires Python 3; no extra packages.
